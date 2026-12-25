@@ -24,6 +24,17 @@
 
 #include "GalaxyEngine.h"
 
+bool CMapPlayGalaxy::playerIsDying() const
+{
+    for(const auto &obj : mObjectPtr)
+    {
+        const auto *player = dynamic_cast<const galaxy::CPlayerBase*>(obj.get());
+        if(player && player->mDying)
+            return true;
+    }
+    return false;
+}
+
 CMapPlayGalaxy::CMapPlayGalaxy(std::vector<CInventory> &inventoryVec) :
 mInventoryVec(inventoryVec)
 {}

@@ -219,6 +219,15 @@ void testPlayer(int player, int x, int y, int ammo)
     s_inLevel = true;
 }
 
+bool testKillOnSave()
+{
+    static int saves = 0;
+    const char *n = getenv("CG_TEST_KILL");
+    if (!n || ++saves != atoi(n)) return false;
+    printf("test: kill at quicksave %d\n", saves);
+    return true;
+}
+
 void testInput()
 {
     ++s_poll;

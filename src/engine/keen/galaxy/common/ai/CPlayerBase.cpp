@@ -404,12 +404,16 @@ void CPlayerBase::processInput()
 
     //// Special Keyboard Input
     // Quicksave
-    if(CABINET_ONCE(mPlayerCtrlNum, IC_QUICKSAVE))
+    if(!mDying && CABINET_ONCE(mPlayerCtrlNum, IC_QUICKSAVE))
     {
         gSaveGameController.prepareSaveGameQuick();
         galaxy::showMsg(0, "Quicksaving ...", nullptr, false, "SaveMsg.msg",
                         galaxy::CMessageBoxGalaxy::Alignment::UPPERRIGHT,
                         1000, false);
+#ifdef CG_TEST
+        if(pdx::testKillOnSave())   // a hit can land between the request to save and the writing
+            kill(true);
+#endif
     }
     if(CABINET_ONCE(mPlayerCtrlNum, IC_QUICKLOAD))
     {

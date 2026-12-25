@@ -156,6 +156,12 @@ bool CPlayGameGalaxy::loadXMLGameState()
 
 bool CPlayGameGalaxy::saveXMLGameState()
 {
+    if(!mWorldMapActive && m_LevelPlay.playerIsDying())
+    {
+        gLogging.textOut("Not saved: Keen is dying.<br>");
+        return false;
+    }
+
     /// Create tree
     using GsKit::ptree;
     ptree pt;

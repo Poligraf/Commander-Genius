@@ -94,6 +94,9 @@ public:
 
     void reloadBgMusic();
 
+    // a player is in the death animation: a game saved now cannot be continued
+    bool playerIsDying() const;
+
 protected:
     std::vector< std::shared_ptr<CGalaxySpriteObject> > mObjectPtr;
 

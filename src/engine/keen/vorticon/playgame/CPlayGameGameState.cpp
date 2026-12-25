@@ -216,6 +216,15 @@ bool CPlayGameVorticon::loadXMLGameState()
 
 bool CPlayGameVorticon::saveXMLGameState()
 {
+    for(const auto &player : m_Player)
+    {
+        if(player.pdie == PDIE_DYING || player.pdie == PDIE_FELLOFFMAP)
+        {
+            gLogging.textOut("Not saved: Keen is dying.<br>");
+            return false;
+        }
+    }
+
     /// Create tree
     using GsKit::ptree;
     ptree pt;

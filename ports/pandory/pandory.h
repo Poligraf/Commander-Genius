@@ -18,6 +18,7 @@ void profile(int ticks, float logicMs, float drawMs, float waitMs);
 // PC test build only: scripted cabinet keys, a state probe and screenshots
 void testInput();
 void testPlayer(int player, int x, int y, int ammo);
+bool testKillOnSave();   // CG_TEST_KILL=n: true at the n-th quicksave, to kill the player right then
 void testShot(SDL_Renderer *renderer);
 #endif
 
