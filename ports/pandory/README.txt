@@ -9,6 +9,15 @@ YOUR GAMES
   pandory/cgenius/games/ . Old saves are not read by this version's folder
   unless you also move .CommanderGenius/save to pandory/cgenius/save (untested).
 
+PICKING A GAME
+  Up / Down choose the game, A starts it. Left / Right reach the buttons
+  around the list (x = leave, O = settings).
+
+QUICKSAVE
+  E saves, F loads. Nothing is saved while Keen is dying. A quicksave made by
+  an older copy of this package at that moment stays broken when loaded:
+  press E again in a level to replace it.
+
 CONTROLS (player 1 / player 2)
   Arrows / Home End PageUp PageDown   move, move in menus
   A / K       jump, choose in menus

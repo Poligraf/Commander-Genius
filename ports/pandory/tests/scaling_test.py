@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import buttons_test as bt
 from PIL import Image
 
-GAME = ['40:down', '70:down', '120:A', '500:A', '600:A', '700:A', '800:A', '900:A', '1000:A', '1150:A', '1400:A']
+GAME = ['120:A', '500:A', '600:A', '700:A', '800:A', '900:A', '1000:A', '1150:A', '1400:A']
 fails = 0
 
 

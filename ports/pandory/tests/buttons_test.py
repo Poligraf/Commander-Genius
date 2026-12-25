@@ -5,13 +5,14 @@ Usage: python3 -I ports/pandory/tests/buttons_test.py KEEN4_DIR [--build DIR] [-
 KEEN4_DIR holds Keen 4 v1.4 (your own, or the shareware episode). Its files are only linked to.
 Build first: sh ports/pandory/build.sh --test
 """
-import glob, os, shutil, subprocess, sys, tempfile
+import glob, os, re, shutil, subprocess, sys, tempfile
 
 SC = {'A': 4, 'B': 5, 'C': 6, 'D': 7, 'E': 8, 'F': 9, 'up': 82, 'down': 81, 'left': 80, 'right': 79,
       'start': 30, 'start2': 31, 'sel': 12, 'sel2': 38, 'P': 19, 'K': 14, 'home': 74}
 SRC = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..'))
 # from the launcher to inside the first level (Border Village), by cabinet buttons only
-ENTER = ['40:down', '70:down', '120:A', '500:A', '600:A', '700:A', '800:A', '900:A', '1000:A',
+# The launcher lists the game twice (keen4a, keen4b): up, down, up must end on the second one.
+ENTER = ['40:up', '70:down', '100:up', '130:A', '500:A', '600:A', '700:A', '800:A', '900:A', '1000:A',
          '1150:A', '1400:A', '1500:up:40', '1545:left:75', '1625:up:60', '1700:A', '1900:A']
 
 fails = []
@@ -23,19 +24,20 @@ def check(ok, what):
         fails.append(what)
 
 
-def run(build, keen4, steps, end, shots=(), size='640x480'):
+def run(build, keen4, steps, end, shots=(), size='640x480', kill=None):
     game = tempfile.mkdtemp(prefix='cg-test-')
     for d in ('global', 'scripts'):
         shutil.copytree(os.path.join(SRC, 'vfsroot', d), os.path.join(game, d))
-    os.makedirs(os.path.join(game, 'games', 'keen4'))
-    for f in os.listdir(keen4):
-        os.symlink(os.path.abspath(os.path.join(keen4, f)), os.path.join(game, 'games', 'keen4', f))
+    for name in ('keen4a', 'keen4b'):
+        os.makedirs(os.path.join(game, 'games', name))
+        for f in os.listdir(keen4):
+            os.symlink(os.path.abspath(os.path.join(keen4, f)), os.path.join(game, 'games', name, f))
     keys = []
     for s in steps:
         p = s.split(':')
         at, sc, hold = int(p[0]), SC[p[1]], int(p[2]) if len(p) > 2 else 3
         keys += [f'{at}:{sc}:d', f'{at + hold}:{sc}:u']
-    env = dict(os.environ, SDL_VIDEODRIVER='offscreen', SDL_RENDER_DRIVER='software',
+    env = dict(os.environ, SDL_VIDEODRIVER='offscreen', CG_TEST_KILL='' if kill is None else str(kill), SDL_RENDER_DRIVER='software',
                SDL_AUDIODRIVER='disk', SDL_DISKAUDIOFILE='/dev/null', HOME=game,
                CG_TEST_SIZE=size, CG_TEST_STATE='5', CG_TEST_KEYS=';'.join(keys),
                CG_TEST_EXIT=str(end),
@@ -57,6 +59,23 @@ def run(build, keen4, steps, end, shots=(), size='640x480'):
     return game, code, log, state, probe
 
 
+def dying_save(build, keen4):
+    """A hit between E and the writing of the file must not replace the save: loading that broke the game."""
+    steps = ENTER + ['2100:E:5', '2250:E:5', '2900:A']          # save; E again, hit in the same moment; "Quickload!"
+    game, code, log, st, _ = run(build, keen4, steps, 3400, kill=2)
+    saved = [open(f, errors='replace').read() for f in glob.glob(game + '/save/**/cksaveQuick.*', recursive=True)]
+    before = [st[n] for n in st if 2000 <= n <= 2100]
+    after = [st[n] for n in st if 3200 <= n <= 3400]
+    check('test: kill at quicksave' in log and len(saved) == 1, 'died right after E, with a quicksave on disk')
+    where = before and 'x="%d" y="%d"' % (before[-1]['x'], before[-1]['y'])
+    # Keen is sprite 2 in the level; action 29 is his death in Keen 4
+    keen = re.search(r'<Sprite id="2" [^>]*%s>\s*<Actionumber>(\d+)<' % where, saved[0]) if where and saved else None
+    check(bool(keen) and keen.group(1) != '29', 'the dying Keen is not written over the save')
+    check(bool(before) and bool(after) and after[-1]['x'] == before[-1]['x'] and after[-1]['y'] == before[-1]['y'],
+          'Quickload after dying puts Keen back')
+    shutil.rmtree(game)
+
+
 def main():
     args = sys.argv[1:]
     keep = '--keep' in args
@@ -72,7 +91,7 @@ def main():
 
     steps = ENTER + [
         '2100:left:25', '2200:E:40', '2300:left:40', '2400:F',           # walk, save, walk, load
-        '2750:A:25', '2950:B', '3150:B', '3400:C', '3550:D:20',          # jump, pogo, shoot, run
+        '2750:A:25', '2950:B:8', '3150:B:8', '3400:C', '3550:D:20',          # jump, pogo, shoot, run
         '3700:sel', '3800:left:30', '3900:A', '4000:left:20',            # status screen and back
         '4100:start', '4200:start', '4350:start2', '4450:start2',        # menu, both players
         '4550:K:3', '4600:home:3', '4650:P',                             # player 2's keys
@@ -95,6 +114,7 @@ def main():
     check(x0 is not None and xs is not None and xs < x0, f'left moves Keen ({x0} -> {xs})')
     saves = [f for f in glob.glob(game + '/save/**/*', recursive=True) if os.path.isfile(f)]
     check(len(saves) > 0, f'E quicksaves (files: {len(saves)})')
+    check(len(saves) > 0 and all('/keen4b/' in f for f in saves), 'the launcher started the game picked with up/down')
     check(log.count('saveGameQuick') <= 1, 'one quicksave per press')
     xw, xl = at(2395, 'x'), at(2700, 'x')
     check(None not in (xs, xw, xl) and xw < xs and abs(xl - xs) <= 64,
@@ -125,6 +145,8 @@ def main():
     check('Start + button 4: quit' in log and 'test: exit at' not in log and code == 0,
           f'hold Start + D quits (exit {code})')
     check(not seen(4800, 4900, '[menu]'), 'the quit combination does not open the menu')
+
+    dying_save(build, keen4)
 
     if keep or fails:
         open(game + '/log.txt', 'w').write(log)
