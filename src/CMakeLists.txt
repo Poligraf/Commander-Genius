@@ -63,7 +63,9 @@ IF(CMAKE_BUILD_TYPE STREQUAL "Debug")
     ADD_DEFINITIONS(-Wall)
 ELSEIF(CMAKE_BUILD_TYPE STREQUAL "Release")
     ADD_DEFINITIONS(-DRELEASE)
-    ADD_DEFINITIONS(-O2)
+    if(NOT PANDORY)  # the Pandory build passes -O3
+            ADD_DEFINITIONS(-O2)
+            endif()
 ENDIF()
 
 # Make sure the linker can find the GsKit library once it is built.

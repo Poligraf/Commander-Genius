@@ -6,6 +6,10 @@
  */
 
 #include "Audio.h"
+
+#ifdef CG_PANDORY
+#include <pandory.h>
+#endif
 #include <fileio/fileio.h>
 #include <base/GsLogging.h>
 #include <base/interface/FindFile.h>
@@ -48,6 +52,9 @@ Audio::Audio()
     mAudioSpec.channels = 2; // Stereo Sound
     mAudioSpec.format = MIX_DEFAULT_FORMAT; // 16-bit sound
     mAudioSpec.freq = 44100; // high quality
+#ifdef CG_PANDORY
+    mAudioSpec.freq = 48000; // the device's own rate
+#endif
 
     updateFuncPtrs();
 
@@ -83,6 +90,9 @@ bool Audio::init()
         case 11025: mAudioSpec.samples = 256; break;
         case 22050: mAudioSpec.samples = 512; break;
         case 44100: mAudioSpec.samples = 1024; break;
+#ifdef CG_PANDORY
+        case 48000: mAudioSpec.samples = 1024; break;
+#endif
         default: mAudioSpec.samples = 2048; break;
     }
 
@@ -98,6 +108,15 @@ bool Audio::init()
              << CLogFile::endl;
 
     // Initialize audio system
+#ifdef CG_PANDORY
+    mAudioSpec.format = AUDIO_S16SYS;   // anything else plays as noise on the device
+    if( pdx::openAudio(mAudioSpec.freq,
+                       mAudioSpec.format,
+                       mAudioSpec.channels,
+                       mAudioSpec.samples,
+                       SDL_AUDIO_ALLOW_FREQUENCY_CHANGE |
+                       SDL_AUDIO_ALLOW_CHANNELS_CHANGE) < 0 )
+#else
     if( Mix_OpenAudioDevice(mAudioSpec.freq,
                             mAudioSpec.format,
                             mAudioSpec.channels,
@@ -105,6 +124,7 @@ bool Audio::init()
                             nullptr,
                             SDL_AUDIO_ALLOW_FREQUENCY_CHANGE |
                             SDL_AUDIO_ALLOW_CHANNELS_CHANGE) < 0 )
+#endif
     {
         gLogging << "Mix_OpenAudio: " << Mix_GetError() << "\n";
         return false;

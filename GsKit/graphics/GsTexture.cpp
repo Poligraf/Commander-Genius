@@ -7,6 +7,9 @@
 #if SDL_VERSION_ATLEAST(2, 0, 0)
 
 
+// Destroying a renderer frees its textures. The device's SDL asserts when one is destroyed again.
+unsigned int gGsRendererGeneration = 0;
+
 GsTexture::~GsTexture()
 {
     if(mpTexture)
@@ -24,7 +27,8 @@ GsTexture::operator bool() const
 void GsTexture::unload()
 {
     assert(mpTexture != nullptr);
-    SDL_DestroyTexture( mpTexture );
+    if(mGeneration == gGsRendererGeneration)
+        SDL_DestroyTexture( mpTexture );
     mpTexture = nullptr;
 }
 
@@ -138,6 +142,7 @@ bool GsTexture::createCircle(SDL_Renderer *renderer,
         unload();
 
     mpTexture = SDL_CreateTextureFromSurface(renderer, sfc.getSDLSurface());
+    mGeneration = gGsRendererGeneration;
 
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetTextureBlendMode(mpTexture, SDL_BLENDMODE_BLEND);
@@ -161,6 +166,7 @@ void GsTexture::fillRGB( SDL_Renderer *renderer,
         unload();
 
     mpTexture = SDL_CreateTextureFromSurface(renderer, sfc.getSDLSurface());
+    mGeneration = gGsRendererGeneration;
 
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetTextureBlendMode(mpTexture, SDL_BLENDMODE_BLEND);
@@ -212,6 +218,7 @@ bool GsTexture::loadFromSurface(const GsSurface &sfc,
     {
         //Create texture from surface pixels
         mpTexture = SDL_CreateTextureFromSurface( renderer, loadedSurface );
+        mGeneration = gGsRendererGeneration;
         if( mpTexture == nullptr )
         {
             gLogging.ftextOut("Unable to create texture! SDL Error: %s\n",
@@ -244,6 +251,7 @@ bool GsTexture::load(const std::string &fname, SDL_Renderer *renderer)
     {
         // Create texture from surface pixels
         mpTexture = SDL_CreateTextureFromSurface( renderer, loadedSurface );
+        mGeneration = gGsRendererGeneration;
         if( mpTexture == nullptr )
         {
             gLogging << "Unable to create texture from " <<

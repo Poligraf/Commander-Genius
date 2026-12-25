@@ -173,12 +173,20 @@ bool CSettings::saveDrvCfg()
 
 bool CSettings::loadGenerals(bool &enableLogfile)
 {
+#ifdef CG_PANDORY
+    enableLogfile = false;
+#endif
     CConfiguration config;
 
     if(!config.Parse())
         return false;
 
-    if(!config.ReadKeyword("FileHandling", "EnableLogfile", &enableLogfile, true))
+#ifdef CG_PANDORY
+    const bool logDefault = false;   // the launcher's log has what is needed; no writes to the card
+#else
+    const bool logDefault = true;
+#endif
+    if(!config.ReadKeyword("FileHandling", "EnableLogfile", &enableLogfile, logDefault))
     {
         config.SetKeyword("FileHandling", "EnableLogfile", enableLogfile);
         config.saveCfgFile();
@@ -194,7 +202,7 @@ bool CSettings::loadGameSpecSettings(const std::string_view &engineNameView,
                                      CVidConfig &vidConf)
 {
     CConfiguration config;
-    mEngineName = engineNameView;
+    mEngineName = std::string(engineNameView);
 
     if(!config.Parse())
     {

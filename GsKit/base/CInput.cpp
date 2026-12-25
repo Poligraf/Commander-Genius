@@ -9,6 +9,10 @@
 
 #include "InputEvents.h"
 #include "CInput.h"
+
+#ifdef CG_PANDORY
+#include <pandory.h>
+#endif
 #include "video/CVideoDriver.h"
 #include "GsLogging.h"
 #include "base/interface/FindFile.h"
@@ -215,6 +219,28 @@ void CInput::resetControls(const int player)
     curInput[IC_QUICKLOAD].ctlrbutton = 9;
     curInput[IC_QUICKLOAD].which = 0;
 
+#endif
+
+#ifdef CG_PANDORY
+    // The cabinet's buttons A-F (player 2: K-P), Start 1/2, Select I/9. Players 3 and 4 get no keys.
+    static const struct { int command; SDL_Keycode key[2]; } cabinet[] = {
+        { IC_LEFT,  {SDLK_LEFT,  SDLK_HOME} },     { IC_UP,       {SDLK_UP,   SDLK_PAGEUP} },
+        { IC_RIGHT, {SDLK_RIGHT, SDLK_END} },      { IC_DOWN,     {SDLK_DOWN, SDLK_PAGEDOWN} },
+        { IC_JUMP,  {SDLK_a,     SDLK_k} },        { IC_POGO,     {SDLK_b,    SDLK_l} },
+        { IC_FIRE,  {SDLK_c,     SDLK_m} },        { IC_RUN,      {SDLK_d,    SDLK_n} },
+        { IC_QUICKSAVE, {SDLK_e, SDLK_o} },        { IC_QUICKLOAD, {SDLK_f,   SDLK_p} },
+        { IC_BACK,  {SDLK_1,     SDLK_2} },        { IC_STATUS,   {SDLK_i,    SDLK_9} },
+    };
+    for(int i = 0; i < MAX_COMMANDS; ++i)
+    {
+        if(i != IC_HELP)
+            curInput[i].keysym = SDLK_UNKNOWN;   // no diagonal keys: they are player 2's directions
+    }
+    if(player < 2)
+    {
+        for(const auto &c : cabinet)
+            curInput[c.command].keysym = c.key[player];
+    }
 #endif
 
     setTwoButtonFiring(player, false);
@@ -927,6 +953,10 @@ void CInput::pollEvents()
     // copy all the input of the last poll to a space for checking pressing or holding a button
     last_immediate_keytable = immediate_keytable;
 
+#ifdef CG_TEST
+    pdx::testInput();
+#endif
+
     // Input for player commands
     for(unsigned int j=0 ; j<mInputCommands.size() ; j++)
     {
@@ -936,6 +966,15 @@ void CInput::pollEvents()
             input[i].lastactive = input[i].active;
         }
     }
+
+#ifdef CG_PANDORY
+    for(int p=0 ; p<2 ; p++)   // a Start tap is held for one poll
+    {
+        if(mMenuPulse & (1u << p))
+            mInputCommands[p][IC_BACK].active = false;
+    }
+    mMenuPulse = 0;
+#endif
 
 
     GsRect<Uint16> activeArea = gVideoDriver.mpVideoEngine->getActiveAreaRect();
@@ -1406,6 +1445,26 @@ bool CInput::processKeys(int keydown)
 {
     bool passSDLEventVec = true;
 
+#ifdef CG_PANDORY
+    // Start opens the menu when released; hold Start and press button 4 to quit.
+    int player = 0;
+    switch(mStartKeys.key(Event.key.keysym.scancode, keydown != 0, player))
+    {
+    case pdx::StartAct::PASS:
+        break;
+    case pdx::StartAct::SWALLOW:
+        return false;
+    case pdx::StartAct::MENU:
+        mInputCommands[player][IC_BACK].active = true;
+        mMenuPulse |= 1u << player;
+        return false;
+    case pdx::StartAct::QUIT:
+        fprintf(stderr, "Start + button 4: quit\n");
+        m_exit = true;
+        return false;
+    }
+#endif
+
     // Input for player commands
     for( auto &input : mInputCommands )
     {
@@ -1486,7 +1545,9 @@ bool CInput::processKeys(int keydown)
         case SDLK_m:immediate_keytable[KM]	= keydown;  break;
         case SDLK_n:immediate_keytable[KN]	= keydown;  break;
         case SDLK_o:immediate_keytable[KO]	= keydown;  break;
+#ifndef CG_PANDORY  // P is player 2's button 6, and the Vorticon games pause on it
         case SDLK_p:immediate_keytable[KP]	= keydown;  break;
+#endif
         case SDLK_q:immediate_keytable[KQ]	= keydown;  break;
         case SDLK_r:immediate_keytable[KR]	= keydown;  break;
         case SDLK_s:immediate_keytable[KS]	= keydown;  break;

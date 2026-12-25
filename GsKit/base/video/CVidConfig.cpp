@@ -81,6 +81,18 @@ void CVidConfig::reset()
     mAspectCorrection.dim.y=0;
 #endif
 
+#ifdef CG_PANDORY
+    mVSync = false;             // the game logic then runs at its own rate (main loop)
+    mFullscreen = true;
+    mIntegerScaling = true;
+    mOpengl = false;
+    mShowCursor = false;
+    mRenderScQuality = RenderQuality::NEAREST;
+    mDisplayRect.dim.x = 640;
+    mDisplayRect.dim.y = 480;
+    mGameRect.dim.x = 320;      // launcher and menus; the games set their own (320x200)
+    mGameRect.dim.y = 240;
+#endif
 }
 
 void CVidConfig::setDisplayResolution(const GsVec2D<Uint16>& res)

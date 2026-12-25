@@ -102,7 +102,9 @@ else()
             ADD_DEFINITIONS(-Wall)
     ELSEIF(CMAKE_BUILD_TYPE STREQUAL "Release")
             ADD_DEFINITIONS(-DRELEASE)
+            if(NOT PANDORY)  # the Pandory build passes -O3
             ADD_DEFINITIONS(-O2)
+            endif()
     ENDIF(CMAKE_BUILD_TYPE STREQUAL "Debug")
 
     IF(USE_OPENGL)

@@ -1,0 +1,4 @@
+// GCC 6.3 (the Pandory toolchain) only has the <experimental/...> version.
+#pragma once
+#include <experimental/optional>
+namespace std { using experimental::optional; using experimental::nullopt; using experimental::make_optional; }

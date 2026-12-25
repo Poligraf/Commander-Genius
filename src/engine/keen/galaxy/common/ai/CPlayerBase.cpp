@@ -5,6 +5,9 @@
  *      Author: gerstrong
  */
 
+#ifdef CG_TEST
+#include <pandory.h>
+#endif
 #include "CPlayerBase.h"
 #include "CItemEffect.h"
 #include "CSpriteItem.h"
@@ -268,8 +271,17 @@ void CPlayerBase::moveOtherPlayersTo(const GsVec2D<int> &target)
 }
 
 
+#ifdef CG_PANDORY   // one save or load per press, not one per frame the button is down
+#define CABINET_ONCE(p, c) gInput.getPressedCommand(p, c)
+#else
+#define CABINET_ONCE(p, c) gInput.getHoldedCommand(p, c)
+#endif
+
 void CPlayerBase::processInput()
 {
+#ifdef CG_TEST
+    pdx::testPlayer(mPlayerNum, m_Pos.x, m_Pos.y, m_Inventory.Item.m_bullets);
+#endif
     // If player has the camlead, he can also reassign the input
     // by pressing Shift+Number
     if(mPlayerNum == m_camera.getLead() && gBehaviorEngine.numPlayers() > 1)
@@ -392,14 +404,14 @@ void CPlayerBase::processInput()
 
     //// Special Keyboard Input
     // Quicksave
-    if(gInput.getHoldedCommand(mPlayerCtrlNum, IC_QUICKSAVE) )
+    if(CABINET_ONCE(mPlayerCtrlNum, IC_QUICKSAVE))
     {
         gSaveGameController.prepareSaveGameQuick();
         galaxy::showMsg(0, "Quicksaving ...", nullptr, false, "SaveMsg.msg",
                         galaxy::CMessageBoxGalaxy::Alignment::UPPERRIGHT,
                         1000, false);
     }
-    if(gInput.getHoldedCommand(mPlayerCtrlNum, IC_QUICKLOAD) )
+    if(CABINET_ONCE(mPlayerCtrlNum, IC_QUICKLOAD))
     {
         if(gSaveGameController.hasQuickloadGame())
         {

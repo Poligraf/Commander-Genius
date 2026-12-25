@@ -163,6 +163,11 @@ endif()
 
 option(DOWNLOADER "Internal Downloader" ON)
 
+option(PANDORY "Build for the Pandory DX (ports/pandory)" OFF)
+if(PANDORY)
+    include(ports/pandory/pandory.cmake)
+endif()
+
 if (OSXCROSS)
     message(STATUS "OSXCross is enabled")
     set( CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
@@ -346,6 +351,11 @@ add_subdirectory("src")
 add_custom_target(${PROJECT_NAME} SOURCES changelog.txt README.md)
 
 MESSAGE(STATUS "CG_VERSION = ${CG_VERSION}" )
+
+if(PANDORY)
+    target_sources(CGeniusExe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ports/pandory/pandory.cpp)
+    target_link_libraries(CGeniusExe PUBLIC SDL2_mixer)
+endif()
 
 INCLUDE(package.cmake)
 

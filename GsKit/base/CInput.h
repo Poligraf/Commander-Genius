@@ -15,6 +15,10 @@
 #include <base/Singleton.h>
 #include <base/GsVirtualinput.h>
 
+#ifdef CG_PANDORY
+#include <pandory_keys.h>
+#endif
+
 #include <SDL_joystick.h>
 #include <SDL_keycode.h>
 #include <SDL_events.h>
@@ -378,6 +382,10 @@ private:
     std::array<bool, NUM_INPUTS> mFullyAutomatic;
 
     bool m_exit = false;
+#ifdef CG_PANDORY
+    pdx::StartKeys mStartKeys;
+    unsigned int mMenuPulse = 0;   // players whose "back" was set by a Start tap
+#endif
     int m_cmdpulse = 0 ;
     short m_joydeadzone = 0;
 

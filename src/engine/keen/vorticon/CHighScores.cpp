@@ -35,6 +35,12 @@ mTableLoaded(false)
 {}
 
 
+#ifdef CG_PANDORY
+#define CABINET_CONFIRM gInput.getPressedCommand(IC_JUMP)
+#else
+#define CABINET_CONFIRM false
+#endif
+
 void CHighScores::fetchScoreTable()
 {
 	// Set default Scores, but something might when a saved table is loaded
@@ -233,7 +239,7 @@ void CHighScores::processWriting()
 
 #ifndef NOKEYBOARD
 	// Get the input
-	if(gInput.getPressedIsTypingKey() && (m_Name[m_Place].length() < 13))
+	if(!CABINET_CONFIRM && gInput.getPressedIsTypingKey() && (m_Name[m_Place].length() < 13))
 	{
 		m_Name[m_Place] += gInput.getPressedTypingKey();
 	}
@@ -243,7 +249,7 @@ void CHighScores::processWriting()
 		m_Name[m_Place].erase(m_Name[m_Place].length()-1);
 	}
 	
-	if( gInput.getPressedCommand(IC_STATUS) || gInput.getPressedKey(KENTER) )
+	if( gInput.getPressedCommand(IC_STATUS) || gInput.getPressedKey(KENTER) || CABINET_CONFIRM )
 	{
 		// Save the Table and change to show mode, which can be closed by any other key
 		saveHighScoreTable();
@@ -293,7 +299,7 @@ void CHighScores::processWriting()
 		m_CurrentLetter = m_Name[m_Place].at(m_CursorPosition);
 	}
 	
-	if( gInput.getPressedCommand(IC_STATUS) || gInput.getPressedKey(KENTER) )
+	if( gInput.getPressedCommand(IC_STATUS) || gInput.getPressedKey(KENTER) || CABINET_CONFIRM )
 	{
 		// Save the Table and change to show mode, which can be closed by any other key
 		saveHighScoreTable();

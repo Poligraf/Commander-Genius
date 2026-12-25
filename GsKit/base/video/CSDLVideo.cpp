@@ -6,6 +6,12 @@
  */
 
 #include "CSDLVideo.h"
+
+extern unsigned int gGsRendererGeneration;
+
+#ifdef CG_PANDORY
+#include <pandory.h>
+#endif
 #include "CVideoEngine.h"
 #include <base/GsLogging.h>
 #include <base/GsApp.h>
@@ -98,6 +104,7 @@ bool CSDLVideo::init()
     if(renderer)
     {
         SDL_DestroyRenderer(renderer);
+        ++gGsRendererGeneration;   // its textures are gone with it
     }
 
     Uint32 rendererFlags = 0;
@@ -110,6 +117,13 @@ bool CSDLVideo::init()
     rendererFlags |= SDL_RENDERER_ACCELERATED;
 
     renderer = SDL_CreateRenderer(window, -1, rendererFlags);
+#ifdef CG_PANDORY
+    if(!renderer)
+    {
+        fprintf(stderr, "Renderer: no accelerated one (%s), taking any\n", SDL_GetError());
+        renderer = SDL_CreateRenderer(window, -1, 0);
+    }
+#endif
 		
 	if(!renderer)
 	{
@@ -117,6 +131,21 @@ bool CSDLVideo::init()
 		return false;
 	}
 	
+#ifdef CG_TEST
+    {   // PC test build: a window of an exact size
+        int w, h;
+        const char *size = SDL_getenv("CG_TEST_SIZE");
+        if(size && sscanf(size, "%dx%d", &w, &h) == 2)
+        {
+            SDL_SetWindowFullscreen(window, 0);
+            SDL_SetWindowSize(window, w, h);
+        }
+    }
+#endif
+#ifdef CG_PANDORY
+    pdx::logRenderer(renderer);
+#endif
+
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
     SDL_RenderPresent(renderer);
@@ -131,6 +160,34 @@ bool CSDLVideo::init()
 void CSDLVideo::resizeDisplayScreen(const GsRect<Uint16>& newDim)
 {
     auto &log = gLogging;
+
+#ifdef CG_PANDORY
+    {
+        // No SDL logical size: the picture's place is worked out in output pixels.
+        (void)newDim; (void)log;
+        if(renderer == nullptr)
+            return;
+        int outW = 640, outH = 480;
+        SDL_RenderSetLogicalSize(renderer, 0, 0);
+        SDL_GetRendererOutputSize(renderer, &outW, &outH);
+        // the engines create their surfaces at their own size; the config keeps the launcher's
+        auto game = m_VidConfig.mGameRect.dim;
+        if(mGameSfc.getSDLSurface())
+        {
+            game.x = Uint16(mGameSfc.width());
+            game.y = Uint16(mGameSfc.height());
+        }
+        const auto &aspect = m_VidConfig.mAspectCorrection.dim;
+        const auto p = pdx::place(outW, outH, game.x, game.y, m_VidConfig.mIntegerScaling,
+                                  aspect.x, aspect.y, SDL_getenv("CG_SCALE"));
+        mActiveAreaRect.pos.x = Uint16(p.x);
+        mActiveAreaRect.pos.y = Uint16(p.y);
+        mActiveAreaRect.dim.x = Uint16(p.w);
+        mActiveAreaRect.dim.y = Uint16(p.h);
+        pdx::logDisplay(p, outW, outH, game.x, game.y);
+        return;
+    }
+#endif
 
     try
     {
@@ -398,6 +455,10 @@ void CSDLVideo::transformScreenToDisplay()
 
         mRenderTexturePtrs.pop();
     }
+
+#ifdef CG_TEST
+    pdx::testShot(renderer);
+#endif
 
     SDL_RenderPresent(renderer);
 

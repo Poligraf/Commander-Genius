@@ -11,6 +11,10 @@
 #include <string>
 #include "GsApp.h"
 
+#ifdef CG_PANDORY
+#include <pandory.h>
+#endif
+
 #include <base/GsTimer.h>
 #include <base/GsLogging.h>
 #include <base/video/CVideoDriver.h>
@@ -346,9 +350,17 @@ void GsApp::runMainCycleNonThreaded()
 
             acc += elapsed;
 
+#ifdef CG_PANDORY
+            int pdxTicks = 0;
+            const float pdxBegin = timerTicks();
+#endif
+
             // Logic cycle
             while( acc > logicLatency )
             {
+#ifdef CG_PANDORY
+                ++pdxTicks;
+#endif
                 // Poll Inputs
                 gInput.pollEvents();
 
@@ -369,6 +381,10 @@ void GsApp::runMainCycleNonThreaded()
 
             mIgnoreLogicCounterOnce = false;
 
+#ifdef CG_PANDORY
+            const float pdxLogic = timerTicks() - pdxBegin;
+#endif
+
             // Now we render the whole GameControl Object to the blit surface
             render();
 
@@ -377,6 +393,11 @@ void GsApp::runMainCycleNonThreaded()
 
             if( mustShutdown() )
                 break;
+
+#ifdef CG_PANDORY
+            pdx::profile(pdxTicks, pdxLogic, elapsed - pdxLogic,
+                         renderLatency > elapsed ? renderLatency - elapsed : 0.0f);
+#endif
 
             // If renderLatency is zero or less, delays won't happens.
             // This means the system renders as much as possible

@@ -1,0 +1,4 @@
+// GCC 6.3 (the Pandory toolchain) only has the <experimental/...> version.
+#pragma once
+#include <experimental/string_view>
+namespace std { using experimental::string_view; using experimental::basic_string_view; }

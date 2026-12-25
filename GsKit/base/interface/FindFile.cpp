@@ -496,7 +496,9 @@ void InitBaseSearchPaths()
 {
     basesearchpaths.clear();
 
-#if TARGET_OS_IPHONE || TARGET_IPHONE_SIMULATOR
+#if defined(CG_PANDORY)
+    AddToFileList(&basesearchpaths, ".");   // the launcher starts the game in its own folder
+#elif TARGET_OS_IPHONE || TARGET_IPHONE_SIMULATOR
     // Use the ios container's shared dir passed in at runtime
     AddToFileList(&basesearchpaths, gIOSSandboxSharedFilesDir);
 #elif defined(__APPLE__)

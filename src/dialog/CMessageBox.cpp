@@ -101,7 +101,11 @@ m_mustclose(false)
 
 void CMessageBox::processLogic()
 {
-    if( gInput.getPressedCommand(IC_STATUS) || gInput.mouseClicked() )
+    bool close = gInput.getPressedCommand(IC_STATUS) || gInput.mouseClicked();
+#ifdef CG_PANDORY
+    close = close || gInput.getPressedCommand(IC_JUMP);
+#endif
+    if( close )
     {
         m_mustclose = true;
     }

@@ -106,6 +106,7 @@ public:
 private:
 
     SDL_Texture* mpTexture = nullptr;
+    unsigned int mGeneration = 0;
     GsSurface mSfc;
 
 };

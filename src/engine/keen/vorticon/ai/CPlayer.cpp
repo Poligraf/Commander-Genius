@@ -10,6 +10,9 @@
  *
  */
 
+#ifdef CG_TEST
+#include <pandory.h>
+#endif
 #include "CPlayer.h"
 
 #include <base/CInput.h>
@@ -759,18 +762,27 @@ void CPlayer::InertiaAndFriction_Y()
 /**
  * \brief Everything the player controls is processed here!
  */
+#ifdef CG_PANDORY   // one save or load per press, not one per frame the button is down
+#define CABINET_ONCE(p, c) gInput.getPressedCommand(p, c)
+#else
+#define CABINET_ONCE(p, c) gInput.getHoldedCommand(p, c)
+#endif
+
 void CPlayer::ProcessInput()
 {
+#ifdef CG_TEST
+    pdx::testPlayer(m_index, int(getXPosition()), int(getYPosition()), inventory.charges);
+#endif
     // Entry for every player
     playcontrol[PA_X] = 0;
     playcontrol[PA_Y] = 0;
 
     // Quicksave
-    if(gInput.getHoldedCommand(m_index, IC_QUICKSAVE))
+    if(CABINET_ONCE(m_index, IC_QUICKSAVE))
     {
         gSaveGameController.prepareSaveGameQuick();
     }
-    if(gInput.getHoldedCommand(m_index, IC_QUICKLOAD))
+    if(CABINET_ONCE(m_index, IC_QUICKLOAD))
     {
         if(gSaveGameController.hasQuickloadGame())
         {

@@ -26,6 +26,10 @@ void switch_exit();
 
 #include <base/audio/Audio.h>
 
+#ifdef CG_PANDORY
+#include <pandory.h>
+#endif
+
 /**
  * @brief registerEvents Register all events, which are
  *        identified through strings mostly using XML data
@@ -65,6 +69,10 @@ int CommanderGenius_Run(int argc, char *argv[])
     switch_init();
 #endif
 
+#ifdef CG_PANDORY
+    pdx::startup();
+#endif
+
     const std::string appName = "Commander Genius";
     gApp.setName(appName);
 
@@ -95,7 +103,9 @@ int CommanderGenius_Run(int argc, char *argv[])
 
     notes << "Initializing ThreadPool..." << endl;
 
+#ifndef CG_PANDORY
     CrashHandler::init();
+#endif
 
     InitThreadPool();
 
@@ -107,7 +117,7 @@ int CommanderGenius_Run(int argc, char *argv[])
     printSearchPaths();
 
 
-    bool enableLogfile;
+    bool enableLogfile = true;
     gSettings.loadGenerals(enableLogfile);
 
 

@@ -188,7 +188,20 @@ void CLogFile::textOut(const std::string& text)
 	
     output = removeHTML(text);
     if( output.length() > 0 ) {
+#ifdef CG_PANDORY
+        // ("endl" here is CLogFile::endl, so the line below was never flushed: the messages were lost)
+        static std::string line;   // messages arrive in pieces; "<br>" or a newline ends one
+        line += output;
+        if(text.find("<br") != std::string::npos || text.find('\n') != std::string::npos || line.size() > 400)
+        {
+            while(!line.empty() && line.back() == '\n')
+                line.pop_back();
+            fprintf(stderr, "%s\n", line.c_str());
+            line.clear();
+        }
+#else
         notes << output << endl;
+#endif
     }
 
     if(mLogStream.is_open())

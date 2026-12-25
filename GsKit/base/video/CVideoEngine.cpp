@@ -12,6 +12,8 @@
 #include <SDL_syswm.h>
 #include <base/video/scaler/scalebit.h>
 #include <SDL_version.h>
+
+extern unsigned int gGsRendererGeneration;
 //#include "graphics/GsGraphics.h"
 
 Uint16 getPowerOfTwo(const Uint16 value)
@@ -36,6 +38,7 @@ CVideoEngine::~CVideoEngine()
     if(renderer)
     {
         SDL_DestroyRenderer(renderer);
+        ++gGsRendererGeneration;   // its textures are gone with it
     }
 
     if(window)
@@ -255,6 +258,13 @@ bool CVideoEngine::createSurfaces(const GsRect<Uint16> &gamerect,
 
     gLogging << "Creation of main screen texture " <<
                       blit->w << "x" << blit->h << CLogFile::endl;
+
+#ifdef CG_PANDORY
+    // nearest when every source pixel becomes a whole block, linear otherwise
+    resizeDisplayScreen(m_VidConfig.mDisplayRect);
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY,
+                (mActiveAreaRect.dim.x % texW == 0 && mActiveAreaRect.dim.y % texH == 0) ? "0" : "1");
+#endif
 
     mpMainScreenTexture.reset( SDL_CreateTexture(renderer,
                                    SDL_PIXELFORMAT_ARGB8888,
