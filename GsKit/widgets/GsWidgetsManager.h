@@ -92,6 +92,22 @@ public:
     int getSelection() const
     {	return mSelection;	}
 
+    // select one control and take the highlight off the others
+    void focusControl(const std::shared_ptr<GsControl> &wanted)
+    {
+        int i = 0;
+        for(auto &ctrl : mControlsList)
+        {
+            if(ctrl == wanted)
+            {
+                mSelection = i;
+                applySelection();
+                return;
+            }
+            i++;
+        }
+    }
+
     void setSelection(const int sel)
     {
         mSelection = sel;

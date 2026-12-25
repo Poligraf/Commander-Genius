@@ -282,7 +282,12 @@ bool GameLauncher::setupMenu()
     // Set the first game selected and highlight the start button
     if(mpGSSelList) mpGSSelList->setSelection(0);
 
+#ifdef CG_PANDORY
+    mLauncherDialog.focusControl(mpGSSelList);   // the list of games, with one highlighted
+    mpGSSelList->selectItem(0);
+#else
     mLauncherDialog.setSelection(3);
+#endif
 
     std::string gameDir = gArgs.getValue("dir");
     gameDir.erase(std::remove(gameDir.begin(), gameDir.end(), '\"'),
@@ -751,6 +756,8 @@ void GameLauncher::pumpEvent(const std::shared_ptr<CEvent> &evPtr)
     if( std::dynamic_pointer_cast<const GMStart>(evPtr) )
     {
         const int chosengame = mpGSSelList->getSelection();
+        if(chosengame < 0 || chosengame >= int(mEntries.size()))
+            return;   // nothing to start (no games found): upstream crashed here
         setChosenGame(chosengame);
 
         // TODO: fetch the List of available patch files
@@ -836,6 +843,18 @@ void GameLauncher::ponderGameSelDialog(const float deltaT)
         return;
     }
 
+#ifdef CG_PANDORY
+    // Up and down only go through the games (and back to them from a button); left and right reach the buttons
+    const int step = gInput.getPressedCommand(IC_DOWN) ? 1 : gInput.getPressedCommand(IC_UP) ? -1 : 0;
+    if( step && mpGSSelList && !mEntries.empty() )
+    {
+        const int n = int(mEntries.size());
+        const int cur = mpGSSelList->getSelection();
+        mLauncherDialog.focusControl(mpGSSelList);
+        mpGSSelList->selectItem( cur < 0 ? 0 : (cur + step + n) % n );
+    }
+    else
+#endif
     // Command (Keyboard/Joystick) are handled here
     for( int cmd = IC_LEFT ; cmd < MAX_COMMANDS ; cmd++ )
     {

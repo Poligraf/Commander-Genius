@@ -37,6 +37,19 @@ public:
 
     virtual bool sendEvent(const std::shared_ptr<CEvent> &evPtr) override;
     virtual bool sendEvent(const InpCmd command) override;
+
+    // highlight one row (and scroll to it); setSelection() alone only changes the number
+    void selectItem(const int idx)
+    {
+        int i = 0;
+        for(auto &widget : mScrollingFrame.getControlsList())
+        {
+            if( auto ctrl = std::dynamic_pointer_cast<GsControl>(widget) )
+                ctrl->select(i++ == idx);
+        }
+        mFollowSelectedItem = true;
+        setSelection(idx);
+    }
     void addText(const std::string &text);
 
 
