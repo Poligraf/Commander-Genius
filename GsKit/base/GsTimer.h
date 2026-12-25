@@ -34,7 +34,7 @@ const float DEFAULT_FPS = 40.0f;
 const float DEFAULT_FPS = 60.0f;
 #endif
 
-#define ulong unsigned long
+typedef unsigned long ulong;  // a macro broke <sys/types.h> included later (GCC 6)
 
 class CTimer : public GsSingleton<CTimer>
 {

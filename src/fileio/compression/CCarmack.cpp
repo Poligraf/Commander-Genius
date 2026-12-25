@@ -5,6 +5,7 @@
  *      Author: gerstrong
  */
 
+#include <cstring>
 #include "CCarmack.h"
 #include <base/GsLogging.h>
 #include <base/interface/StringUtils.h>
