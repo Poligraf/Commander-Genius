@@ -44,5 +44,8 @@ FILES IT WRITES (in this folder)
   save/        saved games
   cgenius.log  the log; an empty file named "nolog" here turns it off
 
+libs/ holds SDL2_image for the Pandora Box DX 1.1, which does not have it.
+Every other box uses its own. Leave the folder there.
+
 Licence: GPL v2 (LICENSE.txt); libraries in licenses/.
 Built with Linaro GCC 6.3.1 against the device's SDL 2.0.7.

@@ -35,7 +35,9 @@ echo "audio: /tmp/alsa_device.cfg = $(cat /tmp/alsa_device.cfg 2>/dev/null), AUD
 echo "volume: mixer at $(amixer cget name='Master Playback Volume' 2>/dev/null | sed -n 's/.*: values=//p')" >> "$LOG"
 # CG_SCALE=integer|fit|stretch : how the picture fills the screen (default: integer, from the Display menu)
 # CG_PROFILE=1 logs frame timing every 120 frames.
+# libs/ holds SDL2_image for the Pandora Box DX 1.1 (board K6216), which does not have it. The box's own libraries come first, so every other box uses its own.
 HOME="$GAME_DIR" \
+LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}/lib:/usr/lib:$GAME_DIR/libs" \
 CG_PROFILE=1 \
     ./"$BIN_NAME" >> "$LOG" 2>&1
 EXIT_CODE=$?
